@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install
       - run: npm run build
       - uses: actions/upload-artifact@v4
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install
       - run: npm run build
       - name: Setup Electron Wrapper
@@ -55,6 +55,8 @@ jobs:
           {
             "name": "miside-heart-desktop",
             "version": "0.1.0",
+            "description": "MiSide: Heart Peaceful Mode",
+            "author": "artur76-prog",
             "main": "main.js",
             "build": {
               "appId": "com.miside.heart",
@@ -63,9 +65,11 @@ jobs:
             }
           }
           "@ | Set-Content -Encoding UTF8 electron-app/package.json
-      - name: Package Portable EXE
+      - name: Install Electron & Package Portable EXE
         working-directory: electron-app
-        run: npx --yes electron-builder --win portable --x64
+        run: |
+          npm install --save-dev electron electron-builder
+          npx electron-builder --win portable --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: MiSide-Heart-Windows-EXE
