@@ -1,0 +1,72 @@
+name: Build Web & Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miside-heart-web
+          path: dist/
+
+  build-windows-exe:
+    needs: build-web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run build
+      - name: Setup Electron Wrapper
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path electron-app | Out-Null
+          Copy-Item -Recurse -Force dist/* electron-app/
+          @"
+          const { app, BrowserWindow } = require('electron');
+          const path = require('path');
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1440,
+              height: 900,
+              title: 'MiSide: Heart',
+              autoHideMenuBar: true,
+              webPreferences: { contextIsolation: true }
+            });
+            win.loadFile(path.join(__dirname, 'index.html'));
+          }
+          app.whenReady().then(createWindow);
+          app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+          "@ | Set-Content -Encoding UTF8 electron-app/main.js
+          @"
+          {
+            "name": "miside-heart-desktop",
+            "version": "0.1.0",
+            "main": "main.js",
+            "build": {
+              "appId": "com.miside.heart",
+              "productName": "MiSide Heart",
+              "win": { "target": "portable" }
+            }
+          }
+          "@ | Set-Content -Encoding UTF8 electron-app/package.json
+      - name: Package Portable EXE
+        working-directory: electron-app
+        run: npx --yes electron-builder --win portable --x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiSide-Heart-Windows-EXE
+          path: electron-app/dist/*.exe
