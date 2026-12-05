@@ -1,0 +1,310 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #241336;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#ui-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Экран выбора Миты в стиле MiSide Zero */
+.zero-menu {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 62% 45%, rgba(255, 118, 184, 0.34), rgba(44, 16, 68, 0.88) 70%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 48px 64px;
+  pointer-events: auto;
+  backdrop-filter: blur(4px);
+}
+
+.zero-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 320px;
+  z-index: 2;
+}
+
+.zero-title {
+  font-size: 38px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 22px rgba(255, 105, 180, 0.85);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.zero-subtitle {
+  color: #f8c8e4;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.zero-btn {
+  background: linear-gradient(90deg, rgba(255, 110, 175, 0.28), rgba(145, 72, 200, 0.25));
+  border: 1.5px solid rgba(255, 165, 212, 0.55);
+  color: #fff;
+  padding: 13px 20px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.zero-btn:hover {
+  transform: translateX(8px);
+  background: linear-gradient(90deg, rgba(255, 110, 175, 0.55), rgba(165, 85, 225, 0.45));
+  box-shadow: 0 0 20px rgba(255, 120, 190, 0.5);
+}
+
+.zero-center-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 12px 0;
+}
+
+.zero-mita-header {
+  text-align: center;
+  background: rgba(45, 18, 68, 0.65);
+  border: 1.5px solid rgba(255, 155, 208, 0.5);
+  padding: 12px 32px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.zero-mita-name {
+  font-size: 28px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.zero-mita-ver {
+  font-size: 13px;
+  color: #ffadd6;
+  margin-top: 2px;
+}
+
+.zero-arrows {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.arrow-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 175, 220, 0.7);
+  background: rgba(68, 24, 96, 0.7);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.arrow-btn:hover {
+  transform: scale(1.1);
+  background: rgba(255, 105, 180, 0.65);
+}
+
+.zero-roster-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.roster-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(42, 16, 62, 0.75);
+  color: #ffd6eb;
+  border: 1px solid rgba(255, 160, 210, 0.45);
+}
+
+.roster-pill.locked {
+  opacity: 0.55;
+  color: #b79ec4;
+}
+
+/* HUD в игре */
+.hud-top {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.hud-card {
+  background: rgba(44, 22, 62, 0.74);
+  border: 1.5px solid rgba(255, 175, 215, 0.48);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.affection-bar {
+  width: 120px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.affection-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff7eb3, #ff4d94);
+  transition: width 0.3s ease;
+}
+
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 8px rgba(255, 110, 180, 0.9);
+}
+
+.prompt-hint {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(45, 20, 65, 0.82);
+  border: 1px solid rgba(255, 175, 215, 0.6);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.dialogue-box {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(780px, 92vw);
+  background: linear-gradient(180deg, rgba(52, 24, 74, 0.88), rgba(34, 14, 50, 0.94));
+  border: 2px solid rgba(255, 165, 210, 0.65);
+  border-radius: 22px;
+  padding: 20px 26px;
+  color: #fff;
+  pointer-events: auto;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+}
+
+.dialogue-speaker {
+  font-weight: 800;
+  color: #ff9ece;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.dialogue-text {
+  font-size: 17px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.dialogue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action-chip {
+  background: rgba(255, 120, 185, 0.28);
+  border: 1px solid rgba(255, 180, 220, 0.6);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.action-chip:hover {
+  background: rgba(255, 120, 185, 0.55);
+}
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(25, 10, 40, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.modal-card {
+  width: min(560px, 92vw);
+  background: #33184a;
+  border: 2px solid #ff9ece;
+  border-radius: 22px;
+  padding: 24px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toast {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #ff6ba8, #a45ee5);
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+  z-index: 20;
+}
